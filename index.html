@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hostel Complaint Portal</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #eef2f5; color: #1d2b36; }
+  header { background: #12343b; color: white; padding: 18px; text-align: center; }
+  main { max-width: 700px; margin: auto; padding: 16px; }
+  .cards { display: flex; gap: 10px; text-align: center; }
+  .card, form, table { background: white; border-radius: 8px; }
+  .card { flex: 1; padding: 12px; }
+  .card b { display: block; font-size: 28px; }
+  form { padding: 16px; margin: 16px 0; }
+  input, select, button { width: 100%; padding: 10px; margin: 6px 0; font: inherit; }
+  button { background: #f2a900; border: 0; border-radius: 6px; cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+  td button { margin: 0; padding: 6px; }
+</style>
+</head>
+<body>
+<header><h1>Hostel Complaint Portal</h1></header>
+<main>
+  <div class="cards">
+    <div class="card">Total<b id="total">0</b></div>
+    <div class="card">Pending<b id="pending">0</b></div>
+    <div class="card">Resolved<b id="resolved">0</b></div>
+  </div>
+
+  <form id="form">
+    <h2>New complaint</h2>
+    <input id="name" placeholder="Your name" required>
+    <input id="room" placeholder="Room number" required>
+    <select id="type">
+      <option>Electricity</option><option>Water</option>
+      <option>Cleaning</option><option>Food</option><option>Wi-Fi</option>
+    </select>
+    <input id="problem" placeholder="Describe the problem" required>
+    <button type="submit">Submit complaint</button>
+  </form>
+
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Room</th><th>Type</th><th>Problem</th><th>Status</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+  const form = document.getElementById('form');
+  const list = document.getElementById('list');
+
+  function updateCounts() {
+    const total = list.rows.length;
+    const resolved = list.querySelectorAll('.done').length;
+    document.getElementById('total').textContent = total;
+    document.getElementById('resolved').textContent = resolved;
+    document.getElementById('pending').textContent = total - resolved;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const row = list.insertRow();
+    ['name', 'room', 'type', 'problem'].forEach(function (id) {
+      row.insertCell().textContent = document.getElementById(id).value;
+    });
+
+    const button = document.createElement('button');
+    button.textContent = 'Mark resolved';
+    button.addEventListener('click', function () {
+      button.textContent = 'Resolved';
+      button.disabled = true;
+      button.className = 'done';
+      updateCounts();
+    });
+    row.insertCell().appendChild(button);
+
+    form.reset();
+    updateCounts();
+  });
+</script>
+</body>
+</html>
